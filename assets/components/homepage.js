@@ -1,107 +1,134 @@
-import { Image, TouchableOpacity, View, ScrollView, Text } from "react-native";
-import { useState, useContext } from "react";
-import { UserContext } from "../../UserContext"; // <-- ADDED
+import { Image, TouchableOpacity, View, ScrollView, Text, StatusBar, Platform } from "react-native";
+import { useState, useContext, useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { UserContext } from "../../UserContext";
 import styles from "../styles/homepage";
 
 export const Homepage = ({ navigation }) => {
-  const { userName } = useContext(UserContext); // Gets Phil / Chris from signup
-  const displayName = userName || 'Phil';
+  const { userName, profile } = useContext(UserContext);
+  const displayName = userName || 'Mama';
   const [bloodTaken, setBloodTaken] = useState(false);
-  const [streak] = useState(5);
-  const currentWeek = 20;
-  const babySize = { item: "Cocoa Pod", twi: "Aba Kɔkɔɔ", size: "~25cm • 300g", icon: "🫘" };
-  const nextANC = { date: "24 Oct", week: "Contact 3 - 26 Weeks", facility: "Korle Bu Teaching Hospital", daysLeft: 3, done: 2 };
+  const [streak, setStreak] = useState(0);
+  const currentWeek = profile?.week || 20;
+
+  useEffect(() => {
+    (async () => {
+      const saved = await AsyncStorage.getItem('tonicTakenDate');
+      const today = new Date().toISOString().slice(0, 10);
+      setBloodTaken(saved === today);
+      const savedStreak = await AsyncStorage.getItem('tonicStreak');
+      setStreak(Number(savedStreak || 0));
+    })();
+  }, []);
+
+  const toggleTonic = async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    if (bloodTaken) {
+      await AsyncStorage.removeItem('tonicTakenDate');
+      setBloodTaken(false);
+      return;
+    }
+    const nextStreak = streak + 1;
+    await AsyncStorage.setItem('tonicTakenDate', today);
+    await AsyncStorage.setItem('tonicStreak', String(nextStreak));
+    setStreak(nextStreak);
+    setBloodTaken(true);
+  };
+
+  const baby = currentWeek >= 28
+    ? { name: 'Eggplant', size: 'About 37 cm', weight: 'About 1 kg' }
+    : currentWeek >= 22
+      ? { name: 'Papaya', size: 'About 29 cm', weight: 'About 430 g' }
+      : { name: 'Avocado', size: 'About 25 cm', weight: 'About 300 g' };
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
     <View style={styles.container}>
+      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.greeting}>Maakye, {displayName}! ☀️</Text>
-          <Text style={styles.greetingSub}>Week {currentWeek} • Agoo? Wo ho te sɛn?</Text>
+        <View style={styles.headerInner}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.greeting}>{greeting}, {displayName}</Text>
+            <Text style={styles.greetingSub}>Week {currentWeek} of pregnancy</Text>
+          </View>
+          <TouchableOpacity onPress={() => navigation.navigate('PartnerLink')} style={styles.avatarWrap} accessibilityLabel="Open partner support">
+            <View style={styles.avatar}><Text style={styles.avatarText}>{displayName.charAt(0).toUpperCase()}</Text></View>
+            <View style={styles.onlineDot} />
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity onPress={() => navigation.navigate('PartnerLink')} style={styles.avatarWrap}>
-          <Image source={require('../images/daily-health-app.png')} style={styles.avatar} />
-          <View style={styles.onlineDot} />
-        </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.optionContainer}>
+          <View style={styles.heroRow}>
+            <TouchableOpacity style={styles.weekCard} onPress={() => navigation.navigate('Tips')} activeOpacity={0.9}>
+              <View style={styles.weekCardTop}>
+                <Text style={styles.heroEyebrow}>YOUR PREGNANCY</Text>
+                <View style={styles.weekBadge}><Text style={styles.weekBadgeText}>WEEK {currentWeek}</Text></View>
+              </View>
+              <Text style={styles.heroTitle}>Baby is about the size of a {baby.name.toLowerCase()}</Text>
+              <Text style={styles.heroSub}>{baby.size} • {baby.weight}</Text>
+              <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${Math.min((currentWeek / 40) * 100, 100)}%` }]} /></View>
+              <Text style={styles.progressLabel}>{40 - currentWeek} weeks to estimated due date</Text>
+            </TouchableOpacity>
+          </View>
 
-          <TouchableOpacity 
-            style={[styles.optionSelect, styles.cardGreen]} 
-            onPress={() => setBloodTaken(!bloodTaken)}
-            activeOpacity={0.9}
-          >
-            <View style={[styles.iconCircle, { backgroundColor: '#10b981' }]}>
-              <Text style={styles.iconEmoji}>💊</Text>
+          <TouchableOpacity style={styles.tonicCard} onPress={toggleTonic} activeOpacity={0.85}>
+            <View style={[styles.iconCircle, bloodTaken ? styles.iconCircleDone : null]}>
+              <Text style={styles.iconEmoji}>{bloodTaken ? '✓' : '💊'}</Text>
             </View>
             <View style={styles.textWrap}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.cardLabel}>MOGYA ADURU • BLOOD TONIC</Text>
-                <View style={styles.streakPill}><Text style={styles.streakText}>🔥 {streak} days</Text></View>
-              </View>
-              <Text style={styles.cardTitle}>Have you taken today?</Text>
-              <Text style={styles.cardSub}>{bloodTaken ? `Ayekoo, ${displayName}! Streak continues` : 'Iron + Folic • Tap Yes'}</Text>
+              <Text style={styles.cardLabel}>DAILY CARE</Text>
+              <Text style={styles.cardTitle}>{bloodTaken ? 'Iron & folic acid taken' : 'Take iron & folic acid'}</Text>
+              <Text style={styles.cardSub}>{streak > 0 ? `${streak} day care streak` : 'Mark it once you have taken it'}</Text>
             </View>
             <View style={[styles.checkBtn, bloodTaken && styles.checkBtnDone]}>
-              <Text style={styles.checkBtnText}>{bloodTaken ? '✓' : 'Yes'}</Text>
+              <Text style={styles.checkBtnText}>{bloodTaken ? 'Done' : 'Mark'}</Text>
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.optionSelect} onPress={() => navigation.navigate('Tips')} activeOpacity={0.9}>
-            <Image source={require('../images/daily-health-app.png')} style={styles.babyImg} />
-            <View style={styles.textWrap}>
-              <Text style={styles.cardLabel}>BABY SIZE • WEEK {currentWeek}</Text>
-              <Text style={styles.cardTitle}>Baby is size of {babySize.item}</Text>
-              <Text style={styles.cardSubTwi}>{babySize.twi} • {babySize.size} • Aba, not avocado</Text>
-            </View>
-            <Text style={styles.arrow}>›</Text>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionTitle}>Your care plan</Text>
+            <Text style={styles.sectionCount}>Today</Text>
+          </View>
+
+          <View style={styles.quickGrid}>
+            <TouchableOpacity style={styles.quickCard} onPress={() => navigation.navigate('AncTracker')} activeOpacity={0.85}>
+              <View style={[styles.quickIcon, { backgroundColor: '#FDE7EC' }]}><Text style={styles.quickIconText}>A</Text></View>
+              <Text style={styles.quickTitle}>ANC visits</Text>
+              <Text style={styles.quickSub}>View check-ups</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.quickCard} onPress={() => navigation.navigate('ContractionTimer')} activeOpacity={0.85}>
+              <View style={[styles.quickIcon, { backgroundColor: '#FFF0E6' }]}><Text style={styles.quickIconText}>T</Text></View>
+              <Text style={styles.quickTitle}>Contractions</Text>
+              <Text style={styles.quickSub}>Track timing</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.toolList}>
+            <TouchableOpacity style={styles.toolRow} onPress={() => navigation.navigate('Nutrition')} activeOpacity={0.85}>
+              <View style={[styles.toolIcon, { backgroundColor: '#E9F6F3' }]}><Text style={styles.toolIconText}>N</Text></View>
+              <View style={styles.textWrap}><Text style={styles.toolTitle}>Nutrition</Text><Text style={styles.toolSub}>Balanced meals and local food swaps</Text></View>
+              <Text style={styles.arrow}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.toolRow} onPress={() => navigation.navigate('Exercise')} activeOpacity={0.85}>
+              <View style={[styles.toolIcon, { backgroundColor: '#FFF3E8' }]}><Text style={styles.toolIconText}>E</Text></View>
+              <View style={styles.textWrap}><Text style={styles.toolTitle}>Gentle exercise</Text><Text style={styles.toolSub}>Safe movement for this stage</Text></View>
+              <Text style={styles.arrow}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.toolRow} onPress={() => navigation.navigate('Tips')} activeOpacity={0.85}>
+              <View style={[styles.toolIcon, { backgroundColor: '#EEF3FF' }]}><Text style={styles.toolIconText}>I</Text></View>
+              <View style={styles.textWrap}><Text style={styles.toolTitle}>Pregnancy guide</Text><Text style={styles.toolSub}>Myths, symptoms and self-care</Text></View>
+              <Text style={styles.arrow}>›</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity style={styles.supportCard} onPress={() => navigation.navigate('PartnerLink')} activeOpacity={0.85}>
+            <View><Text style={styles.supportTitle}>Support circle</Text><Text style={styles.supportSub}>Keep your partner informed and ready</Text></View>
+            <Text style={styles.supportAction}>Manage  ›</Text>
           </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.optionSelect, styles.cardBlue]} onPress={() => navigation.navigate('AncTracker')} activeOpacity={0.9}>
-            <View style={[styles.iconCircle, { backgroundColor: 'rgba(255,255,255,0.25)' }]}>
-              <Text style={styles.iconEmoji}>🏥</Text>
-            </View>
-            <View style={styles.textWrap}>
-              <Text style={styles.cardLabelLight}>NEXT ANC VISIT • 3 DAYS LEFT</Text>
-              <Text style={[styles.cardTitle, { color: '#fff' }]}>{nextANC.date} • {nextANC.facility}</Text>
-              <View style={styles.progressBarWhite}><View style={[styles.progressFillWhite, { width: '25%' }]} /></View>
-              <Text style={styles.progressTextWhite}>{nextANC.done} / 8 Contacts done • Pink Book 25%</Text>
-            </View>
-            <View style={styles.daysBox}><Text style={styles.daysNum}>{nextANC.daysLeft}</Text><Text style={styles.daysLabel}>DAYS</Text></View>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.optionSelect, styles.cardDark]} onPress={() => navigation.navigate('Tips')} activeOpacity={0.9}>
-            <View style={styles.textWrap}>
-              <Text style={styles.cardLabelOrange}>🔊 DAILY AGOO • 30 SEC LISTEN</Text>
-              <Text style={[styles.cardTitle, { color: '#fff', fontSize: 13, marginTop: 4 }]}>Eat kontomire with orange to absorb iron</Text>
-              <Text style={styles.cardSubDark}>Myth: Snails cause baby drool? False. Twi: Nkosua pa</Text>
-            </View>
-            <View style={styles.playBtn}><Text style={{ color: '#fff' }}>▶</Text></View>
-          </TouchableOpacity>
-
-          <View style={styles.divider}><Text style={styles.dividerText}>YOUR HEALTH TOOLS • NKWASO</Text></View>
-
-          <TouchableOpacity style={styles.optionSelect} onPress={() => navigation.navigate('Nutrition')} activeOpacity={0.9}>
-            <View style={[styles.iconCircle, { backgroundColor: '#2A9D8F15' }]}><Image source={require('../images/nutrition.png')} style={styles.optionLogo} /></View>
-            <View style={styles.textWrap}><Text style={styles.cardTitle}>NUTRITION • Aduane</Text><Text style={styles.cardSub}>What to eat - kontomire, garden eggs</Text></View>
-            <Text style={styles.arrow}>›</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.optionSelect} onPress={() => navigation.navigate('Exercise')} activeOpacity={0.9}>
-            <View style={[styles.iconCircle, { backgroundColor: '#E76F5115' }]}><Image source={require('../images/stretch.png')} style={styles.exerciseLogo} /></View>
-            <View style={styles.textWrap}><Text style={styles.cardTitle}>EXERCISES • Apɔw-mu-te</Text><Text style={styles.cardSub}>Safe walks & stretches for Week 20</Text></View>
-            <Text style={styles.arrow}>›</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.optionSelect, styles.cardRedOutline]} onPress={() => navigation.navigate('ContractionTimer')} activeOpacity={0.9}>
-            <View style={[styles.iconCircle, { backgroundColor: '#D9042915' }]}><Image source={require('../images/contract.png')} style={styles.exerciseLogo} /></View>
-            <View style={styles.textWrap}><Text style={[styles.cardTitle, { color: '#D90429' }]}>CONTRACTION TIMER</Text><Text style={styles.cardSub}>Track labour • Know when to go to hospital</Text></View>
-            <Text style={[styles.arrow, { color: '#D90429' }]}>›</Text>
-          </TouchableOpacity>
-
-          <Text style={styles.footer}>Made with ❤️ for {displayName} • Korle Bu Approved • Ghanaian mothers</Text>
         </View>
       </ScrollView>
 

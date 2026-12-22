@@ -8,25 +8,25 @@ export default function SignUp({ navigation }) {
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const { saveName } = useContext(UserContext); // <-- ADDED
+  const [week, setWeek] = useState('');
+  const { saveName, saveProfile } = useContext(UserContext);
 
   const handleSignUp = async () => {
     if (!username.trim()) {
       Alert.alert("Enter name", "E.g. Mary, Rose, Esi");
       return;
     }
-    if (password.length < 4) {
-      Alert.alert("Password short", "Use 4+ characters");
+    if (week && (Number(week) < 1 || Number(week) > 42)) {
+      Alert.alert("Check pregnancy week", "Enter a week from 1 to 42.");
       return;
     }
 
-    // SAVE LIKE PLAY STORE APP
     await AsyncStorage.setItem('userName', username.trim());
     if (email) await AsyncStorage.setItem('userEmail', email.trim());
     await AsyncStorage.setItem('isLoggedIn', 'true');
-    await saveName(username.trim()); // <-- FIXES AC BUG
+    await saveName(username.trim());
+    if (week) await saveProfile({ week: Number(week) });
 
-    // use replace so no flicker back to signup
     navigation.replace('Homepage');
   };
 
@@ -35,14 +35,13 @@ export default function SignUp({ navigation }) {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
         <View style={styles.logoContainer}>
-          <Image source={require('../images/daily-health-app.png')} style={styles.logo} resizeMode="contain" />
-          <Text style={styles.appName}>HEALTHY HABITS</Text>
-          <Text style={styles.welcome}>Made for Ghana • Create account</Text>
-          <Text style={styles.twiHint}>Yɛbɛhwɛ wo • We will take care of you</Text>
+          <View style={styles.logoMark}><Text style={styles.logoMarkText}>H</Text></View>
+          <Text style={styles.appName}>Healthy Habits</Text>
+          <Text style={styles.welcome}>Create your pregnancy profile</Text>
         </View>
 
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Your Name • Din</Text>
+          <Text style={styles.label}>Your name</Text>
           <TextInput 
             style={styles.input} 
             placeholder="E.g. Mary, Rose, Esi" 
@@ -53,10 +52,10 @@ export default function SignUp({ navigation }) {
           />
 
           <Text style={styles.label}>Email (optional)</Text>
-          <TextInput style={styles.input} placeholder="you@email.com" placeholderTextColor={'#aaa'} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+          <TextInput style={styles.input} placeholder="you@email.com" placeholderTextColor={'#9CA3AF'} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
 
-          <Text style={styles.label}>Password • Password</Text>
-          <TextInput style={styles.input} placeholder="Create password (4+ chars)" placeholderTextColor={'#aaa'} value={password} onChangeText={setPassword} secureTextEntry={true} />
+          <Text style={styles.label}>Current pregnancy week</Text>
+          <TextInput style={styles.input} placeholder="Example: 20" placeholderTextColor={'#9CA3AF'} value={week} onChangeText={setWeek} keyboardType="number-pad" />
 
           <TouchableOpacity style={styles.customBotton} onPress={handleSignUp} activeOpacity={0.8}>
             <Text style={styles.textt}>Create Account →</Text>
@@ -69,7 +68,7 @@ export default function SignUp({ navigation }) {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.footer}>If Mary signs up → Home shows "Maakye, Mary!"</Text>
+          <Text style={styles.footer}>Private by default • Educational care support</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

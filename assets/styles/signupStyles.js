@@ -1,31 +1,20 @@
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F7F5F2', // premium grey like homepage now
-  },
+  container: { flex: 1, backgroundColor: '#F7F8FC' },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
     paddingBottom: 30,
   },
-  logoContainer: {
-    alignItems: 'center',
-    marginTop: 50,
-    marginBottom: 10,
-  },
+  logoContainer: { alignItems: 'center', marginTop: 44, marginBottom: 10 },
+  logoMark: { width: 64, height: 64, borderRadius: 18, backgroundColor: '#6A5AE0', alignItems: 'center', justifyContent: 'center' },
+  logoMarkText: { color: '#FFFFFF', fontSize: 28, fontWeight: '800' },
   logo: {
     width: 90, // smaller - looks real, not demo
     height: 90,
   },
-  appName: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#D90429',
-    marginTop: 10,
-    letterSpacing: 1,
-  },
+  appName: { fontSize: 24, fontWeight: '800', color: '#18202F', marginTop: 12 },
   welcome: {
     fontSize: 13,
     color: '#555',
@@ -38,11 +27,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
     fontStyle: 'italic',
   },
-  inputContainer: {
-    width: '100%',
-    paddingHorizontal: 20,
-    marginTop: 20,
-  },
+  inputContainer: { width: '100%', maxWidth: 460, alignSelf: 'center', paddingHorizontal: 20, marginTop: 20 },
   label: {
     fontSize: 11,
     fontWeight: '800',
@@ -71,7 +56,7 @@ const styles = StyleSheet.create({
   customBotton: {
     height: 54,
     marginTop: 28,
-    backgroundColor: '#111', // black = premium, not bright red
+    backgroundColor: '#6A5AE0',
     width: '100%',
     borderRadius: 14,
     justifyContent: 'center',

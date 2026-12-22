@@ -64,7 +64,7 @@ const TIPS = [
   },
 ];
 
-export default function Tips() {
+export default function Tips({ navigation }) {
   const [openId, setOpenId] = useState(1);
 
   return (
@@ -72,6 +72,11 @@ export default function Tips() {
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <View style={styles.headerRow}>
+          {navigation && (
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+              <Text style={styles.backText}>‹</Text>
+            </TouchableOpacity>
+          )}
           <View>
             <Text style={styles.headerText}>DAILY AGOO • ADVICE 🎧</Text>
             <Text style={styles.subHeader}>Myth vs Truth • For Ghanaian mothers • Twi + English</Text>
@@ -141,6 +146,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F5F2' },
   header: { backgroundColor: '#fff', paddingTop: 55, paddingBottom: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: '#f0f0f0' },
   headerRow: { flexDirection: 'row', alignItems: 'center' },
+  backBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#F2F3F7', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  backText: { fontSize: 24, color: '#18202F', marginTop: -3 },
   headerText: { fontSize: 14, fontWeight: '800', color: '#111', letterSpacing: 0.5 },
   subHeader: { fontSize: 11, color: '#999', marginTop: 2, fontWeight: '500' },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 30, paddingTop: 12 },

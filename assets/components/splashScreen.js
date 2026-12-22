@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Image, Text, View } from 'react-native';
 import { useEffect, useRef } from 'react';
 import { Animated } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import styles from '../styles/splashStyles';
 
 export function SplashScreen({ navigation }) {
@@ -14,9 +15,10 @@ export function SplashScreen({ navigation }) {
       Animated.spring(scaleAnim, { toValue: 1, friction: 4, useNativeDriver: true }),
     ]).start();
 
-    const timer = setTimeout(() => {
-      navigation.replace('Login');
-    }, 2500);
+    const timer = setTimeout(async () => {
+      const loggedIn = await AsyncStorage.getItem('isLoggedIn');
+      navigation.replace(loggedIn === 'true' ? 'Homepage' : 'Login');
+    }, 2200);
 
     return () => clearTimeout(timer);
   }, []);
