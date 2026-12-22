@@ -1,108 +1,134 @@
-import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
-import { useState } from "react";
-import styles from "../styles/homepage";
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar } from "react-native";
+import { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const ANC_DATA = [
-  { id: 1, title: "Contact 1 - 12 Weeks", date: "10 Aug", status: "done", facility: "Korle Bu", what: "Booking: BP, weight, blood group, Hb, urine, HIV/Syphilis, TT1, history" },
-  { id: 2, title: "Contact 2 - 20 Weeks", date: "05 Oct", status: "done", facility: "Korle Bu", what: "BP, weight, fetal heartbeat, fundal height, blood tabs refill, TT2" },
-  { id: 3, title: "Contact 3 - 26 Weeks", date: "24 Oct", status: "next", facility: "Korle Bu", what: "BP, weight, urine, Hb check, baby position, swelling check", daysLeft: 3 },
-  { id: 4, title: "Contact 4 - 30 Weeks", date: "15 Nov", status: "upcoming", facility: "Korle Bu", what: "BP, weight, fetal growth scan talk, birth plan start" },
-  { id: 5, title: "Contact 5 - 34 Weeks", date: "05 Dec", status: "upcoming", facility: "Korle Bu", what: "BP, weight, baby presentation (head down?), birth preparedness" },
-  { id: 6, title: "Contact 6 - 36 Weeks", date: "19 Dec", status: "upcoming", facility: "Korle Bu", what: "BP, weight, birth plan final, what to pack for delivery" },
-  { id: 7, title: "Contact 7 - 38 Weeks", date: "02 Jan", status: "upcoming", facility: "Korle Bu", what: "BP, weight, check if baby engaged, danger signs review" },
-  { id: 8, title: "Contact 8 - 40 Weeks", date: "16 Jan", status: "upcoming", facility: "Korle Bu", what: "BP, weight, delivery date talk, danger signs, go bag ready" },
+  { id: 1, title: "First antenatal visit", week: "Before 12 weeks", summary: "Health history, blood pressure, blood tests and care plan.", status: "done" },
+  { id: 2, title: "Routine follow-up", week: "Around 20 weeks", summary: "Baby growth, urine and blood pressure review.", status: "done" },
+  { id: 3, title: "Health and growth review", week: "Around 26 weeks", summary: "Baby movement, fetal growth and warning signs.", status: "next" },
+  { id: 4, title: "Third trimester review", week: "Around 30 weeks", summary: "Blood pressure, growth, movement and delivery preparation.", status: "upcoming" },
+  { id: 5, title: "Delivery preparation", week: "Around 34 weeks", summary: "Baby position, birth plan and hospital transport.", status: "upcoming" },
+  { id: 6, title: "Final month visit", week: "Around 36 weeks", summary: "Delivery readiness and final screening where advised.", status: "upcoming" },
+  { id: 7, title: "Near-term review", week: "Around 38 weeks", summary: "Baby position, contractions and emergency plan.", status: "upcoming" },
+  { id: 8, title: "Due date visit", week: "Around 40 weeks", summary: "Review progress and agree next steps with your clinician.", status: "upcoming" },
 ];
 
 export const AncTracker = ({ navigation }) => {
   const [contacts, setContacts] = useState(ANC_DATA);
 
+  useEffect(() => {
+    AsyncStorage.getItem('ancContacts').then(saved => {
+      if (saved) setContacts(JSON.parse(saved));
+    });
+  }, []);
+
   const doneCount = contacts.filter(c => c.status === 'done').length;
-  const percent = Math.round((doneCount / 8) * 100);
+  const percent = Math.round((doneCount / contacts.length) * 100);
 
-  const markDone = (id) => {
-    setContacts(prev => prev.map(c => c.id === id ? { ...c, status: 'done' } : c));
-  };
-
-  const getBorderColor = (status) => {
-    if (status === 'done') return '#10b981';
-    if (status === 'next') return '#FFB703';
-    return '#E5E7EB';
-  };
-
-  const getStatusBadge = (status, daysLeft) => {
-    if (status === 'done') return { text: '✓ DONE', bg: '#10b98120', color: '#10b981' };
-    if (status === 'next') return { text: `IN ${daysLeft} DAYS - GO!`, bg: '#FFB70330', color: '#92400e' };
-    return { text: 'UPCOMING', bg: '#f3f4f6', color: '#6b7280' };
+  const markDone = async (id) => {
+    const next = contacts.map(c => c.id === id ? { ...c, status: 'done' } : c);
+    setContacts(next);
+    await AsyncStorage.setItem('ancContacts', JSON.stringify(next));
   };
 
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.scroll} contentContainerStyle={[styles.scrollContent, { paddingTop: 10 }]} showsVerticalScrollIndicator={false}>
-
-        {/* Header */}
-        <View style={[styles.topSection, { marginTop: 20 }]}>
-          <Text style={styles.appName}>YOUR PINK BOOK</Text>
-          <Text style={styles.appSlogan}>Digital • Cannot be lost • Works offline</Text>
-        </View>
-
-        {/* Progress Card */}
-        <View style={[styles.optionSelect, { borderLeftColor: '#D90429', height: 110, backgroundColor: '#FFF0F3' }]}>
-          <View style={[styles.iconCircle, { backgroundColor: '#D9042920', width: 70, height: 70, borderRadius: 35 }]}>
-            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#D90429' }}>{percent}%</Text>
-          </View>
-          <View style={styles.textWrap}>
-            <Text style={styles.cardTitle}>{doneCount} of 8 Contacts Done</Text>
-            <Text style={styles.cardSub}>GHS recommends 8 contacts. You are on track!</Text>
-            <View style={styles.progressBar}><View style={[styles.progressFill, { width: `${percent}%`, backgroundColor: '#D90429' }]} /></View>
-            <Text style={[styles.progressText, { color: '#D90429' }]}>Ayekoo! Keep going</Text>
-          </View>
-        </View>
-
-        <View style={styles.optionContainer}>
-          {/* Reminder Banner */}
-          <View style={{ backgroundColor: '#FFFBEB', width: '100%', borderRadius: 12, padding: 12, marginTop: 15, borderWidth: 1, borderColor: '#FFB703' }}>
-            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#92400e' }}>📅 NEXT: Contact 3 - 26 Weeks</Text>
-            <Text style={{ fontSize: 11, color: '#78350f', marginTop: 3 }}>24 Oct • Korle Bu • 3 days left • Carry: NHIS card, labs</Text>
-          </View>
-
-          {contacts.map((item) => {
-            const badge = getStatusBadge(item.status, item.daysLeft);
-            return (
-              <TouchableOpacity key={item.id} style={[styles.optionSelect, { borderLeftColor: getBorderColor(item.status), height: 'auto', minHeight: 110, paddingVertical: 12 }]} activeOpacity={0.8} onPress={() => item.status === 'next' && markDone(item.id)}>
-                <View style={[styles.iconCircle, { backgroundColor: item.status === 'done' ? '#10b98120' : item.status === 'next' ? '#FFB70330' : '#f3f4f6' }]}>
-                  <Text style={{ fontSize: 20 }}>{item.status === 'done' ? '✓' : item.status === 'next' ? '→' : item.id}</Text>
-                </View>
-                <View style={styles.textWrap}>
-                  <Text style={styles.cardTitle}>{item.title}</Text>
-                  <Text style={styles.cardSub}>{item.date} • {item.facility}</Text>
-                  <Text style={{ fontSize: 11, color: '#555', marginTop: 4, lineHeight: 14 }}>{item.what}</Text>
-                  <View style={{ backgroundColor: badge.bg, alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 4, marginTop: 6 }}>
-                    <Text style={{ fontSize: 9, fontWeight: 'bold', color: badge.color }}>{badge.text}</Text>
-                  </View>
-                  {item.status === 'next' && <Text style={{ fontSize: 10, color: '#D90429', marginTop: 5, fontWeight: 'bold' }}>Tap to mark as DONE after visit</Text>}
-                </View>
-              </TouchableOpacity>
-            );
-          })}
-
-          {/* Danger Signs */}
-          <View style={[styles.optionSelect, { borderLeftColor: '#D90429', height: 'auto', paddingVertical: 14, backgroundColor: '#fff' }]}>
-            <View style={[styles.iconCircle, { backgroundColor: '#D9042930' }]}>
-              <Text style={{ fontSize: 20 }}>⚠️</Text>
-            </View>
-            <View style={styles.textWrap}>
-              <Text style={[styles.cardTitle, { color: '#D90429', fontSize: 13 }]}>Go Immediately If:</Text>
-              <Text style={{ fontSize: 11, color: '#555', marginTop: 3, lineHeight: 14 }}>• Heavy bleeding • Severe headache + swollen face • No baby movement • Water breaks</Text>
-            </View>
-          </View>
-
-        </View>
-
-        <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginTop: 20, padding: 10 }}>
-          <Text style={{ color: '#D90429', fontWeight: 'bold' }}>← Back to Home</Text>
+      <StatusBar barStyle="dark-content" />
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Text style={styles.backText}>‹</Text>
         </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.headerTitle}>Antenatal care</Text>
+          <Text style={styles.headerSub}>Your visit record</Text>
+        </View>
+      </View>
 
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.progressCard}>
+          <View style={styles.progressRing}><Text style={styles.progressNumber}>{percent}%</Text></View>
+          <View style={styles.progressCopy}>
+            <Text style={styles.progressTitle}>{doneCount} of {contacts.length} visits completed</Text>
+            <Text style={styles.progressSub}>Keep your ANC card and records with you.</Text>
+            <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${percent}%` }]} /></View>
+          </View>
+        </View>
+
+        <View style={styles.noticeCard}>
+          <View style={styles.noticeDot} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.noticeTitle}>Next recommended visit</Text>
+            <Text style={styles.noticeText}>Contact your clinic to confirm the date and bring your pregnancy card.</Text>
+          </View>
+        </View>
+
+        <Text style={styles.sectionTitle}>Care visits</Text>
+        {contacts.map((item) => (
+          <TouchableOpacity
+            key={item.id}
+            style={[styles.visitCard, item.status === 'done' && styles.visitDone]}
+            activeOpacity={0.85}
+            onPress={() => item.status === 'next' && markDone(item.id)}
+          >
+            <View style={[styles.visitIcon, item.status === 'done' && styles.visitIconDone]}>
+              <Text style={[styles.visitIconText, item.status === 'done' && { color: '#FFFFFF' }]}>
+                {item.status === 'done' ? '✓' : item.id}
+              </Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={styles.visitHeader}>
+                <Text style={styles.visitTitle}>{item.title}</Text>
+                {item.status === 'next' && <Text style={styles.nextBadge}>NEXT</Text>}
+              </View>
+              <Text style={styles.visitWeek}>{item.week}</Text>
+              <Text style={styles.visitSummary}>{item.summary}</Text>
+              {item.status === 'next' && <Text style={styles.visitAction}>Tap to record completed visit</Text>}
+            </View>
+          </TouchableOpacity>
+        ))}
+
+        <View style={styles.dangerCard}>
+          <Text style={styles.dangerTitle}>Seek urgent care now</Text>
+          <Text style={styles.dangerText}>Heavy bleeding, severe headache with vision changes, severe abdominal pain, fluid leaking before term, or reduced baby movement.</Text>
+        </View>
       </ScrollView>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#F7F8FC' },
+  header: { backgroundColor: '#FFFFFF', paddingTop: 54, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#ECEEF3' },
+  backBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#F2F3F7', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  backText: { fontSize: 24, color: '#18202F', marginTop: -3 },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: '#18202F' },
+  headerSub: { fontSize: 12, color: '#70798A', marginTop: 2 },
+  scrollContent: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
+  progressCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#ECEEF3', padding: 16 },
+  progressRing: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#EEF1FF', alignItems: 'center', justifyContent: 'center' },
+  progressNumber: { color: '#5C4ED1', fontSize: 18, fontWeight: '800' },
+  progressCopy: { flex: 1, marginLeft: 14 },
+  progressTitle: { color: '#18202F', fontSize: 15, fontWeight: '800' },
+  progressSub: { color: '#70798A', fontSize: 12, marginTop: 3 },
+  progressTrack: { height: 6, backgroundColor: '#EEF0F4', borderRadius: 999, marginTop: 12 },
+  progressFill: { height: 6, backgroundColor: '#6A5AE0', borderRadius: 999 },
+  noticeCard: { flexDirection: 'row', backgroundColor: '#FFF8EE', borderRadius: 16, borderWidth: 1, borderColor: '#F4DFC3', padding: 14, marginTop: 12, alignItems: 'flex-start' },
+  noticeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#ED9A45', marginTop: 5, marginRight: 10 },
+  noticeTitle: { color: '#6E4A25', fontSize: 13, fontWeight: '800' },
+  noticeText: { color: '#80684E', fontSize: 12, lineHeight: 17, marginTop: 3 },
+  sectionTitle: { color: '#18202F', fontSize: 17, fontWeight: '800', marginTop: 22, marginBottom: 8 },
+  visitCard: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#ECEEF3', padding: 14, marginBottom: 8 },
+  visitDone: { opacity: 0.72 },
+  visitIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F1F2F6', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  visitIconDone: { backgroundColor: '#31B77A' },
+  visitIconText: { color: '#70798A', fontSize: 12, fontWeight: '800' },
+  visitHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  visitTitle: { flex: 1, color: '#18202F', fontSize: 14, fontWeight: '800' },
+  nextBadge: { color: '#6A5AE0', backgroundColor: '#EEF1FF', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4, fontSize: 9, fontWeight: '800', overflow: 'hidden' },
+  visitWeek: { color: '#6A5AE0', fontSize: 11, fontWeight: '700', marginTop: 3 },
+  visitSummary: { color: '#70798A', fontSize: 12, lineHeight: 17, marginTop: 5 },
+  visitAction: { color: '#5C4ED1', fontSize: 11, fontWeight: '800', marginTop: 7 },
+  dangerCard: { marginTop: 14, backgroundColor: '#FFF1F3', borderRadius: 16, borderWidth: 1, borderColor: '#F5CCD3', padding: 14 },
+  dangerTitle: { color: '#A82D45', fontSize: 13, fontWeight: '800' },
+  dangerText: { color: '#7C4651', fontSize: 12, lineHeight: 18, marginTop: 5 },
+});

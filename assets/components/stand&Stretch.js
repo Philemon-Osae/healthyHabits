@@ -1,11 +1,6 @@
 import * as React from 'react';
 import { View, StyleSheet, TouchableOpacity, Text, ScrollView, StatusBar } from 'react-native';
-import { VideoView, useVideoPlayer } from 'expo-video';
-
 export default function Stand({navigation}) {
-  const player = useVideoPlayer(require('../videos/standAndStretch.mp4'), player => {
-    player.loop = true;
-  });
   const [isPlaying, setIsPlaying] = React.useState(false);
   
   return (
@@ -26,13 +21,11 @@ export default function Stand({navigation}) {
 
         <View style={styles.innerPadding}>
           <View style={styles.videoCard}>
-            <VideoView
-              style={styles.video}
-              player={player}
-              allowsFullscreen
-              contentFit="contain"
-              nativeControls={false}
-            />
+            <View style={styles.videoPlaceholder}>
+              <Text style={styles.videoEmoji}>🧘‍♀️</Text>
+              <Text style={styles.videoTitle}>Standing stretch</Text>
+              <Text style={styles.videoSub}>Move slowly and breathe</Text>
+            </View>
           </View>
 
           <View style={styles.infoCard}>
@@ -51,13 +44,7 @@ export default function Stand({navigation}) {
               style={[styles.customButton, styles.playBtn]}
               activeOpacity={0.85}
               onPress={() => {
-                if (player.playing) {
-                  player.pause();
-                  setIsPlaying(false);
-                } else {
-                  player.play();
-                  setIsPlaying(true);
-                }
+                setIsPlaying(value => !value);
               }}
             >
               <Text style={styles.buttonText}>{isPlaying ? '⏸ PAUSE' : '▶ START'}</Text>

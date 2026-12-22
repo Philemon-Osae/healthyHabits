@@ -28,13 +28,12 @@ export function Login({ navigation }) {
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.logoContainer}>
-          <Image source={require('../images/daily-health-app.png')} style={styles.logo} resizeMode="contain" />
-          <Text style={styles.appName}>HEALTHY HABITS</Text>
-          <Text style={styles.welcome}>Welcome back • Akwaaba bio ❤️</Text>
-          <Text style={styles.twiHint}>Enter same name you used before</Text>
+          <View style={styles.logoMark}><Text style={styles.logoMarkText}>H</Text></View>
+          <Text style={styles.appName}>Healthy Habits</Text>
+          <Text style={styles.welcome}>Welcome back</Text>
         </View>
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Your Name • Din</Text>
+          <Text style={styles.label}>Your name</Text>
           <TextInput 
             style={styles.input} 
             placeholder="E.g. Mary, Rose, Esi" 
@@ -43,9 +42,6 @@ export function Login({ navigation }) {
             onChangeText={setUsername}
             autoCapitalize="words"
           />
-          <Text style={styles.label}>Password • Password</Text>
-          <TextInput style={styles.input} placeholder="Enter password" placeholderTextColor={'#aaa'} value={password} onChangeText={setPassword} secureTextEntry={true} />
-
           <TouchableOpacity style={styles.customBotton} onPress={handleLogin} activeOpacity={0.8}>
             <Text style={styles.textt}>Login →</Text>
           </TouchableOpacity>
@@ -57,7 +53,7 @@ export function Login({ navigation }) {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.footer}>Mary logs in → Shows "Maakye, Mary!"</Text>
+          <Text style={styles.footer}>Your care details stay on this device</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

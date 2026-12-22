@@ -1,11 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet, StatusBar } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function ContractionTimer({ navigation }) {
   const [isContracting, setIsContracting] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [history, setHistory] = useState([]);
   const intervalRef = useRef(null);
+
+  useEffect(() => {
+    AsyncStorage.getItem('contractionHistory').then(saved => {
+      if (saved) setHistory(JSON.parse(saved));
+    });
+  }, []);
 
   useEffect(() => {
     if (isContracting) {
@@ -29,13 +36,14 @@ export default function ContractionTimer({ navigation }) {
   };
 
   const getAdvice = () => {
-    if (history.length === 0) return "💡 Press START when pain begins. This helps midwife know if true labour.";
-    if (history.length < 3) return `Tracked ${history.length}/3 — Keep tracking to get advice`;
-    const last = history.slice(0, 3);
-    const avg = last.reduce((a,b) => a + b.duration, 0) / 3;
-    if (avg > 40 && last.length >= 3) return "🔴 Strong & regular! Call Korle Bu / midwife NOW. Pack pink book!";
-    if (avg > 25) return "🟡 Getting close — Prepare hospital bag, call partner";
-    return "🟢 Early labor — Breathe in 4, out 6. Walk small. Drink nsu.";
+    if (history.length === 0) return "Start a timing when a contraction begins. Do not wait alone.";
+    if (history.length < 3) return `Keep timing. ${history.length} contraction${history.length === 1 ? '' : 's'} recorded.`;
+    const intervals = history.slice(0, 3).map(item => item.interval).filter(Boolean);
+    if (intervals.length > 0) {
+      const avg = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
+      if (avg < 300) return "Regular contractions less than 5 minutes apart: call your midwife or labor unit now.";
+    }
+    return "Continue timing. Seek urgent care sooner for heavy bleeding, severe pain, fluid leaking, or reduced baby movement.";
   };
 
   const handlePress = () => {
@@ -43,11 +51,15 @@ export default function ContractionTimer({ navigation }) {
       setIsContracting(true);
       setElapsed(0);
     } else {
-      setHistory(prev => [{
+      const nextHistory = [{
         id: Date.now().toString(),
         duration: elapsed,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }, ...prev]);
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        interval: history.length > 0 ? Math.max(0, Math.round((Date.now() - history[0].timestamp) / 1000)) : null,
+        timestamp: Date.now(),
+      }, ...history];
+      setHistory(nextHistory);
+      AsyncStorage.setItem('contractionHistory', JSON.stringify(nextHistory));
       setIsContracting(false);
       setElapsed(0);
     }
@@ -113,7 +125,7 @@ export default function ContractionTimer({ navigation }) {
         <View style={styles.historyHeader}>
           <Text style={styles.historyTitle}>HISTORY • {history.length} TRACKED</Text>
           {history.length > 0 && (
-            <TouchableOpacity onPress={() => setHistory([])} style={styles.clearPill}>
+            <TouchableOpacity onPress={async () => { setHistory([]); await AsyncStorage.removeItem('contractionHistory'); }} style={styles.clearPill}>
               <Text style={styles.clearText}>Clear</Text>
             </TouchableOpacity>
           )}

@@ -1,12 +1,6 @@
 import * as React from 'react';
 import { View, StyleSheet, TouchableOpacity, Text, ScrollView, StatusBar } from 'react-native';
-import { VideoView, useVideoPlayer } from 'expo-video';
-
 export default function BendBack({navigation}) {
-  const player = useVideoPlayer(require('../videos/bendBackwards.mp4'), player => {
-    player.loop = true;
-  });
-
   const [isPlaying, setIsPlaying] = React.useState(false);
 
   return (
@@ -30,13 +24,11 @@ export default function BendBack({navigation}) {
         <View style={styles.innerPadding}>
           {/* Video Card */}
           <View style={styles.videoCard}>
-            <VideoView
-              style={styles.video}
-              player={player}
-              allowsFullscreen
-              contentFit="contain"
-              nativeControls={false}
-            />
+            <View style={styles.videoPlaceholder}>
+              <Text style={styles.videoEmoji}>🙆‍♀️</Text>
+              <Text style={styles.videoTitle}>Gentle back stretch</Text>
+              <Text style={styles.videoSub}>Keep the movement small</Text>
+            </View>
             {!isPlaying && (
               <View style={styles.playOverlay}>
                 <Text style={styles.overlayText}>Tap START below • 2 mins</Text>
@@ -61,13 +53,7 @@ export default function BendBack({navigation}) {
               style={[styles.customButton, styles.playBtn]}
               activeOpacity={0.85}
               onPress={() => {
-                if (player.playing) {
-                  player.pause();
-                  setIsPlaying(false);
-                } else {
-                  player.play();
-                  setIsPlaying(true);
-                }
+                setIsPlaying(value => !value);
               }}
             >
               <Text style={styles.buttonText}>{isPlaying ? '⏸ PAUSE' : '▶ START'}</Text>
